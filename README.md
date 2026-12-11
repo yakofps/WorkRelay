@@ -16,6 +16,8 @@ For compatible agents, copy the local MCP command from the app. The bridge only 
 
 ## Packaged beta
 
+**[Download WorkRelay 0.9.0 beta for Apple Silicon](https://github.com/yakofps/WorkRelay/raw/1809c80f5ea166df524a76997427a41cfdf99baa/WorkRelay-0.9.0-macOS-arm64-beta.zip)**
+
 Build an Apple Silicon ZIP and checksum with `bash package-macos.sh dist`. The package includes the MIT license and is ad-hoc signed, not notarized.
 
 ## Limits

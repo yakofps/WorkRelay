@@ -16,6 +16,8 @@ Uyumlu ajanlar için yerel MCP komutunu uygulamadan kopyalayabilirsin. Köprü y
 
 ## Beta paketi
 
+**[Apple Silicon için WorkRelay 0.9.0 beta’yı indir](https://github.com/yakofps/WorkRelay/raw/1809c80f5ea166df524a76997427a41cfdf99baa/WorkRelay-0.9.0-macOS-arm64-beta.zip)**
+
 Apple Silicon ZIP dosyasını ve sağlama toplamını üretmek için `bash package-macos.sh dist` çalıştır. Pakette MIT lisansı var; uygulama yerel imzalıdır, noter onaylı değildir.
 
 ## Sınırlar
