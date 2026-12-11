@@ -455,6 +455,14 @@ struct WorkRelaySetupView: View {
                     .disabled(session.isArmed || snapshot.session)
             }
 
+            settingsSection(language.locale.language.languageCode?.identifier == "tr" ? "Güncellemeler" : "Updates") {
+                RelayUpdateView(preview: staticPreview)
+            }
+
+            settingsSection(relay("Uygulamaları aç ve kapat")) {
+                RelayAppControlsView(preview: staticPreview)
+            }
+
             settingsSection(relay("Yerel bağlantı ayarları")) {
                     ForEach(snapshot.statuses) { connection in
                         if connection.id != snapshot.statuses.first?.id { Divider() }

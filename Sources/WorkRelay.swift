@@ -701,6 +701,7 @@ func selfTest() throws {
 @MainActor final class BootDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         SessionNotices.shared.install()
+        RelayUpdateMonitor.shared.start()
         Task { await retireIdleOlderCopies() }
         guard CommandLine.arguments.dropFirst().elementsEqual(["--arm"]) else { return }
         Session.shared.tick()
@@ -711,6 +712,7 @@ private var argsOpenSetup: Bool { CommandLine.arguments.count == 1 || CommandLin
 struct WorkRelayApp: App {
     @NSApplicationDelegateAdaptor(BootDelegate.self) var delegate
     @StateObject private var session = Session.shared
+    @ObservedObject private var updates = RelayUpdateMonitor.shared
     @State private var editAgents = false
     @AppStorage(RelayTheme.key) private var theme: RelayTheme = .system
     @AppStorage(RelayLanguage.key) private var language: RelayLanguage = .system
@@ -737,6 +739,10 @@ struct WorkRelayApp: App {
                 } else {
                     Button(relay("Oturumu hazırla")) { session.arm() }.disabled(!session.ready)
                 }
+                if let update = updates.available {
+                    Link((language.locale.language.languageCode?.identifier == "tr" ? "Güncellemeyi indir: " : "Download update: ") + update.version,
+                         destination: update.url)
+                }
                 Button(relay("Bağlantılar")) { NSApp.activate(ignoringOtherApps:true); openWindow(id:"setup") }
                 Button(relay("Dil")) { NSApp.activate(ignoringOtherApps: true); openWindow(id: "language") }
                 Button(relay("Çık")) { session.quit() }
@@ -759,10 +765,31 @@ struct WorkRelayApp: App {
     }
 }
 @main struct Entry {
-    @MainActor static func main() {
+    @MainActor static func main() async {
         let args = CommandLine.arguments
+        #if WORKRELAY_APP_CONTROL_TEST
+        if args.count == 4 && args[1] == "--test-app-control-fixture" {
+            do { try await testRelayAppControlLive(fixture: URL(fileURLWithPath: args[2]), directory: URL(fileURLWithPath: args[3])) }
+            catch { fputs("\(error)\n", stderr); exit(2) }
+            return
+        }
+        #endif
+        if args.count > 1 && ["--app-control-list", "--app-control-open", "--app-control-close"].contains(args[1]) {
+            do { try await relayAppControlCommand(Array(args.dropFirst())) }
+            catch { fputs("\(error.localizedDescription)\n", stderr); exit(2) }
+            return
+        }
+        if args.count == 2 && args[1] == "--check-github-build-feed" {
+            do {
+                let data = try await RelayUpdate.fetch(RelayUpdate.readmeURL)
+                let builds = RelayUpdate.fromReadme(data)
+                guard let latest = builds.max() else { exit(2) }
+                print("Latest Mac package in the public README: \(latest.version)")
+            } catch { fputs("\(error.localizedDescription)\n", stderr); exit(2) }
+            return
+        }
         if args.count == 2 && args[1] == "--self-test" {
-            do { try selfTest(); try testRuntimeCadence(); try testAgentChoices(); try testWorkRelayTheme(); try testPixelCat(); try testRelayLanguage(); try testLiveApps(); try testRelayReadiness() } catch { fputs("Self-test failed: \(error)\n",stderr); exit(1) }
+            do { try selfTest(); try testRuntimeCadence(); try testAgentChoices(); try testWorkRelayTheme(); try testPixelCat(); try testRelayLanguage(); try testLiveApps(); try testRelayReadiness(); try testRelayAppControls(); try testRelayUpdates() } catch { fputs("Self-test failed: \(error)\n",stderr); exit(1) }
         } else if (3...4).contains(args.count) && args[1] == "--watchdog" {
             let minutes = args.count == 4 ? (Int(args[3]) ?? -1) : 0
             guard validDuration(minutes) else { exit(2) }
