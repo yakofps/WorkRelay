@@ -9,6 +9,12 @@
 
 The Windows preview prevents idle sleep during a session; it does not override lid sleep or pause apps. The unsigned EXE releases its awake request after 10 minutes on battery or at 25% charge, whichever comes first.
 
+## WorkRelay walkthrough
+
+[▶ English walkthrough](https://github.com/yakofps/WorkRelay/raw/83e07f93b56e1b9baad75d2b8257b29c2d52ae34/WorkRelay-0.9.2-Walkthrough-EN-1080p.mp4) · [Turkish walkthrough](https://github.com/yakofps/WorkRelay/raw/83e07f93b56e1b9baad75d2b8257b29c2d52ae34/WorkRelay-0.9.2-Walkthrough-TR-1080p.mp4)
+
+A 51-second guide to selecting tools, starting a session, pausing apps, agent app controls, and update notifications in the macOS 0.9.2 beta.
+
 ## macOS
 
 WorkRelay is an experimental menu bar app. Keep your selected AI tools active and pause eligible background apps while your Mac is awake. An agent can ask WorkRelay to resume a paused app temporarily.
