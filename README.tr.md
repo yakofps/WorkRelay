@@ -14,6 +14,10 @@ macOS 15 veya üstü ve Xcode Komut Satırı Araçları gerekir.
 
 Uyumlu ajanlar için yerel MCP komutunu uygulamadan kopyalayabilirsin. Köprü yalnızca yerelde çalışır, giriş yapmaz ve ağ portu açmaz.
 
+## Beta paketi
+
+Apple Silicon ZIP dosyasını ve sağlama toplamını üretmek için `bash package-macos.sh dist` çalıştır. Pakette MIT lisansı var; uygulama yerel imzalıdır, noter onaylı değildir.
+
 ## Sınırlar
 
 - WorkRelay macOS’un uyumasını engellemez. Mac uyursa ajan durur. Mac’i çantada değil, hava alan bir masada kullan.

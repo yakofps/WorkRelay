@@ -96,7 +96,7 @@ def dispatch(msg):
         result = {
             "protocolVersion": version if isinstance(version, str) and version in VERSIONS else LATEST,
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "workrelay", "version": "0.8.2"},
+            "serverInfo": {"name": "workrelay", "version": "0.9.0"},
             "instructions": (
                 "Local Mac only. Never assume a sleeping Mac can wake via these tools. "
                 "Use only for the GUI application needed by an authorized task, and release the lease afterward."

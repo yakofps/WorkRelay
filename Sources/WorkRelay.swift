@@ -344,6 +344,16 @@ func watchdog(status: URL, selectedMinutes: Int = 0) {
     var matches: [(String, Identity)] = []
     var discovery = DiscoveryCadence()
     var discoveryHealthy = false
+    var candidateNames: [String: String] = [:]
+    var lastApps: RelayLiveApps?
+    func publishApps(_ snapshot: RelayLiveApps) {
+        guard snapshot != lastApps else { return }
+        do {
+            try JSONEncoder().encode(snapshot).write(to: dir.appendingPathComponent(RelayLiveApps.filename), options: .atomic)
+            lastApps = snapshot
+        } catch { /* Retry on next tick. */ }
+    }
+
     while getppid() == parent && ProcessInfo.processInfo.systemUptime < limit &&
           !FileManager.default.fileExists(atPath:stop.path) {
         let tick = ProcessInfo.processInfo.systemUptime
@@ -371,6 +381,8 @@ func watchdog(status: URL, selectedMinutes: Int = 0) {
             discovery.invalidate()
             discoveryHealthy = false
             matches = []
+            candidateNames = [:]
+            publishApps(.init(rows: []))
             // Do not leave apps frozen while the power policy is unknown.
             for (pid,item) in stopped {
                 if item.1.signal(SIGCONT) || !exactAlive(item.1) { stopped.removeValue(forKey:pid) }
@@ -384,6 +396,10 @@ func watchdog(status: URL, selectedMinutes: Int = 0) {
         if discovery.due(at: tick) {
             if let prefixes = freshAppPrefixes() {
                 matches = appProcesses(prefixes)
+                candidateNames = prefixes.mapValues {
+                    String(URL(fileURLWithPath: $0).deletingLastPathComponent()
+                        .deletingPathExtension().lastPathComponent.prefix(180))
+                }
                 stopped = stopped.filter { exactAlive($0.value.1) }
                 discoveryHealthy = true
             } else {
@@ -399,6 +415,7 @@ func watchdog(status: URL, selectedMinutes: Int = 0) {
         reconcile(matches, awake:awake, stopped:&stopped, record: saveJournal)
         _ = saveJournal(stopped.values.map { $0.1 })
         if !discoveryHealthy {
+            publishApps(.init(rows: []))
             report("Uygulama listesi yeniden kontrol ediliyor.")
             Thread.sleep(forTimeInterval:0.45)
             continue
@@ -413,6 +430,12 @@ func watchdog(status: URL, selectedMinutes: Int = 0) {
                 }
             }
         }
+        let pausedBundles = Set(stopped.values.map { $0.0 })
+        let seen = Set(matches.map { $0.0 })
+        let expiry = Dictionary(leases.map { ($0.1.bundle, $0.1.expires) }, uniquingKeysWith: max)
+        publishApps(RelayLiveApps.make(
+            names: candidateNames.filter { seen.contains($0.key) || pausedBundles.contains($0.key) },
+            stopped: pausedBundles, awake: expiry, confirmed: seen.intersection(awake)))
         report("Duraklatılan süreç: \(stopped.count) · Uyanık uygulama izni: \(awake.count)")
         Thread.sleep(forTimeInterval:0.45)
     }
@@ -739,7 +762,7 @@ struct WorkRelayApp: App {
     @MainActor static func main() {
         let args = CommandLine.arguments
         if args.count == 2 && args[1] == "--self-test" {
-            do { try selfTest(); try testRuntimeCadence(); try testAgentChoices(); try testWorkRelayTheme(); try testPixelCat(); try testRelayLanguage() } catch { fputs("Self-test failed: \(error)\n",stderr); exit(1) }
+            do { try selfTest(); try testRuntimeCadence(); try testAgentChoices(); try testWorkRelayTheme(); try testPixelCat(); try testRelayLanguage(); try testLiveApps(); try testRelayReadiness() } catch { fputs("Self-test failed: \(error)\n",stderr); exit(1) }
         } else if (3...4).contains(args.count) && args[1] == "--watchdog" {
             let minutes = args.count == 4 ? (Int(args[3]) ?? -1) : 0
             guard validDuration(minutes) else { exit(2) }

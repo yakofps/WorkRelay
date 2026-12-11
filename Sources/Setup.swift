@@ -283,6 +283,10 @@ struct WorkRelaySetupView: View {
     var editAgents: (() -> Void)? = nil
     @State private var snapshot = SetupSnapshot.preview
     @State private var copied = false
+    @State private var selectedRunningApps: [String] = []
+    @State private var liveApps: RelayLiveApps?
+    @State private var clamshellCausesSleep: Bool?
+    @State private var liveClock: TimeInterval = 0
     @AppStorage(durationKey) private var duration = 0
     @AppStorage(RelayTheme.key) private var theme: RelayTheme = .system
     @Environment(\.colorScheme) private var scheme
@@ -300,7 +304,12 @@ struct WorkRelaySetupView: View {
         snapshot.ac = externalPower()
         snapshot.lid = lidClosed()
         snapshot.battery = batteryPercent()
-        snapshot.session = sessionDir() != nil
+        let activeDirectory = sessionDir()
+        snapshot.session = activeDirectory != nil
+        liveApps = activeDirectory.flatMap { RelayLiveApps.read(in: $0) }
+        selectedRunningApps = runningSelectedApps()
+        clamshellCausesSleep = powerFlag("AppleClamshellCausesSleep")
+        liveClock = leaseClock()
     }
 
     private var sessionLabel: String {
@@ -381,11 +390,13 @@ struct WorkRelaySetupView: View {
                 Text("Beta").font(.caption).foregroundStyle(.secondary)
             }
 
+            RelayReadinessCard(
+                agentNames: staticPreview ? ["T3 Code", "Zen"] : selectedRunningApps,
+                onAC: snapshot.ac, batteryPercent: snapshot.battery, lidClosed: snapshot.lid,
+                clamshellCausesSleep: clamshellCausesSleep,
+                canStartSession: !snapshot.session && session.ready,
+                sessionActive: session.isArmed)
             settingsSection("MacBook") {
-                    row(relay("Güç"), value: snapshot.powerLabel, icon: "battery.75percent")
-                    Divider()
-                    row(relay("Kapak"), value: snapshot.lidLabel, icon: "laptopcomputer")
-                    Divider()
                     row(relay("Odak oturumu"), detail, value: sessionLabel, icon: "moon")
                     if !session.stopping, let seconds = session.remainingSeconds {
                         Divider()
@@ -393,6 +404,14 @@ struct WorkRelaySetupView: View {
                             .monospacedDigit()
                     }
 
+            }
+
+            settingsSection(relay("Canlı uygulamalar")) {
+                RelayLiveAppsView(snapshot: staticPreview ? .init(rows: [
+                    .init(id: "example.paused", name: "Example Editor", phase: .paused),
+                    .init(id: "example.awake", name: "Example Viewer", phase: .awake, wakesUntil: 1090),
+                    .init(id: "example.observed", name: "Example Notes", phase: .observed)
+                ]) : liveApps, now: staticPreview ? 1000 : liveClock)
             }
 
             settingsSection(relay("Görünüm")) {
