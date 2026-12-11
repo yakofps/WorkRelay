@@ -4,9 +4,11 @@
 
 ## Windows x64 önizlemesi
 
-**[WorkRelay 0.9.3 Windows paketini indir](https://github.com/yakofps/WorkRelay/raw/855043cb48caef64967c5e7864272e8fa1e03f43/WorkRelay-0.9.3-Windows-x64-Preview.zip)** · [Windows kaynak kodu ve notlar](Windows/README.md)
+**[WorkRelay 0.9.4 Windows paketini indir](https://github.com/yakofps/WorkRelay/raw/f9b95b00fe8c65a997de2a5f27754839a5a104d3/WorkRelay-0.9.4-Windows-x64-Preview.zip)** · [Windows kaynak kodu ve notlar](Windows/README.md)
 
 Windows önizlemesi oturum sırasında boşta uyumayı önler. Kapak davranışını değiştirmez veya diğer uygulamaları duraklatmaz. EXE imzasızdır.
+
+Pilde uyanık tutma süresi en fazla 10 dakikadır; pil %25’e gelirse daha erken bırakır.
 
 ## macOS
 
