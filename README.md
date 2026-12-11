@@ -11,9 +11,9 @@ The Windows preview prevents idle sleep during a session; it does not override l
 
 ## WorkRelay walkthrough
 
-[▶ English walkthrough](https://github.com/yakofps/WorkRelay/raw/83e07f93b56e1b9baad75d2b8257b29c2d52ae34/WorkRelay-0.9.2-Walkthrough-EN-1080p.mp4) · [Turkish walkthrough](https://github.com/yakofps/WorkRelay/raw/83e07f93b56e1b9baad75d2b8257b29c2d52ae34/WorkRelay-0.9.2-Walkthrough-TR-1080p.mp4)
+[▶ English walkthrough](https://github.com/yakofps/WorkRelay/raw/fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-EN-1080p.mp4) · [Turkish walkthrough](https://github.com/yakofps/WorkRelay/raw/fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-TR-1080p.mp4)
 
-A 51-second guide to selecting tools, starting a session, pausing apps, agent app controls, and update notifications in the macOS 0.9.2 beta.
+The MacBook walkthrough shows tool selection, focus sessions, pausing and waking apps, and agent app controls in the macOS beta.
 
 ## macOS
 
