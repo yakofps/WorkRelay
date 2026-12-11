@@ -11,11 +11,12 @@ The Windows preview prevents idle sleep during a session; it does not override l
 
 ## WorkRelay walkthrough
 
-[![WorkRelay MacBook opening preview](docs/workrelay-macbook-preview.webp)](https://cdn.jsdelivr.net/gh/yakofps/WorkRelay@fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-EN-1080p.mp4)
+<picture>
+  <source type="image/avif" srcset="docs/media/workrelay-walkthrough-en.avif">
+  <img src="docs/media/workrelay-walkthrough-en.webp" alt="WorkRelay MacBook walkthrough, full English version" width="1280" height="720">
+</picture>
 
-**[▶ Watch in English](https://cdn.jsdelivr.net/gh/yakofps/WorkRelay@fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-EN-1080p.mp4)** · [▶ Watch in Turkish](https://cdn.jsdelivr.net/gh/yakofps/WorkRelay@fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-TR-1080p.mp4)
-
-[Download MP4: English](https://github.com/yakofps/WorkRelay/raw/fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-EN-1080p.mp4) · [Turkish](https://github.com/yakofps/WorkRelay/raw/fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-TR-1080p.mp4)
+Full English walkthrough · 42 seconds. [Türkçe sürüm](README.tr.md).
 
 The MacBook walkthrough shows tool selection, focus sessions, pausing and waking apps, and agent app controls in the macOS beta.
 
