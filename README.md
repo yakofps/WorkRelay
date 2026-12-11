@@ -14,6 +14,10 @@ Requires macOS 15 or later and Xcode Command Line Tools.
 
 For compatible agents, copy the local MCP command from the app. The bridge only runs locally and does not sign in or open a network port.
 
+## Packaged beta
+
+Build an Apple Silicon ZIP and checksum with `bash package-macos.sh dist`. The package includes the MIT license and is ad-hoc signed, not notarized.
+
 ## Limits
 
 - WorkRelay does not prevent macOS sleep. If the Mac sleeps, the agent stops. Keep the Mac on a ventilated desk, not in a bag.
