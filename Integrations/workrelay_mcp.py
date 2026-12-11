@@ -9,6 +9,7 @@ LATEST = "2025-11-25"
 BUNDLE_ID = re.compile(r"^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$")
 UUID = re.compile(r"^[0-9a-fA-F-]{36}$")
 OWNED = set()
+MANAGED = set()
 
 def spec(name, description, properties, required, ro):
     return {"name": name, "description": description,
@@ -18,10 +19,15 @@ TOOLS = [
     spec("workrelay_status","Check whether the owner has started a local WorkRelay session. Does not start one.",{},[],True),
     spec("workrelay_list_apps","List bundle identifiers of local foreground apps that WorkRelay can pause or wake. No tab, window or file data.",{},[],True),
     spec("workrelay_wake_app","Temporarily resume an app needed for an authorized task. Use the exact identifier from workrelay_list_apps. Does not open apps or access their contents. Release the lease when done.",{"bundle_id":{"type":"string"},"seconds":{"type":"integer","minimum":1,"maximum":900,"default":120}},["bundle_id"],False),
-    spec("workrelay_release","Release a wake lease issued by this connection. The app may pause again if no other lease remains.",{"lease_id":{"type":"string"}},["lease_id"],False)
+    spec("workrelay_release","Release a wake lease issued by this connection. The app may pause again if no other lease remains.",{"lease_id":{"type":"string"}},["lease_id"],False),
+    spec("workrelay_list_approved_apps","List app identifiers eligible for owner-enabled launch control. WorkRelay also verifies the signature before opening. No app data.",{},[],True),
+    spec("workrelay_open_app","Open one eligible app during an owner-started session if allowed by the owner. Returns an app token only for a newly opened instance. Does not accept paths, commands, URLs, or arguments.",{"bundle_id":{"type":"string"}},["bundle_id"],False),
+    spec("workrelay_close_app","Request ordinary Quit for an app opened by this connection in this session. Never force quits; an app may still need a save confirmation.",{"app_token":{"type":"string"}},["app_token"],False)
 ]
+TOOLS[-2]["annotations"]["openWorldHint"] = True
+TOOLS[-1]["annotations"]["destructiveHint"] = True
 def execute(*args):
-    return subprocess.run([str(BIN), *args], capture_output=True, text=True, timeout=6, check=False)
+    return subprocess.run([str(BIN), *args], capture_output=True, text=True, timeout=22 if args and args[0].startswith("--app-control-") else 6, check=False)
 def status():
     r = execute("--session-state")
     if r.returncode:
@@ -30,9 +36,49 @@ def status():
     if not isinstance(state, dict) or type(state.get("active")) is not bool:
         raise ValueError("Invalid local WorkRelay status.")
     return state
+def app_control(*args):
+    result = execute(*args)
+    if result.returncode:
+        raise ValueError(result.stderr.strip()[:260] or "Local app control was refused.")
+    value = json.loads(result.stdout)
+    if type(value) is not dict:
+        raise ValueError("App control returned an invalid result.")
+    return value
 def tool(name, args):
     if not isinstance(args,dict):
         raise ValueError("Arguments must be an object.")
+    if name == "workrelay_list_approved_apps" and not args:
+        value = app_control("--app-control-list")
+        ids = value.get("bundle_ids")
+        if not isinstance(ids, list):
+            raise ValueError("Invalid app approval list.")
+        return {"bundle_ids": [x for x in ids if isinstance(x, str) and len(x) <= 180 and BUNDLE_ID.fullmatch(x)]}
+    if name == "workrelay_open_app" and set(args) == {"bundle_id"}:
+        identifier = args["bundle_id"]
+        if not isinstance(identifier, str) or len(identifier) > 180 or not BUNDLE_ID.fullmatch(identifier):
+            raise ValueError("Supply an exact bundle identifier, not a path or command.")
+        if not status()["active"]:
+            raise ValueError("Start a local WorkRelay session first.")
+        value = app_control("--app-control-open", identifier)
+        token = value.get("app_token")
+        if value.get("opened") is True and isinstance(token, str) and UUID.fullmatch(token):
+            token = str(uuid.UUID(token)).upper()
+            MANAGED.add(token)
+            return {"opened": True, "bundle_id": identifier, "app_token": token, "awake_seconds": 120}
+        if value.get("already_running") is True:
+            return {"opened": False, "already_running": True, "bundle_id": identifier}
+        raise ValueError("Launch ownership could not be verified; no quit permission was issued.")
+    if name == "workrelay_close_app" and set(args) == {"app_token"}:
+        token = args["app_token"]
+        if not isinstance(token, str) or not UUID.fullmatch(token):
+            raise ValueError("Supply an exact app token.")
+        token = str(uuid.UUID(token)).upper()
+        if token not in MANAGED:
+            raise ValueError("This connection did not open that app.")
+        value = app_control("--app-control-close", token)
+        if value.get("closed") is True:
+            MANAGED.discard(token)
+        return value
     if name == "workrelay_status" and not args:
         return status()
     if name == "workrelay_list_apps" and not args:
@@ -96,7 +142,7 @@ def dispatch(msg):
         result = {
             "protocolVersion": version if isinstance(version, str) and version in VERSIONS else LATEST,
             "capabilities": {"tools": {"listChanged": False}},
-            "serverInfo": {"name": "workrelay", "version": "0.9.0"},
+            "serverInfo": {"name": "workrelay", "version": "0.9.1"},
             "instructions": (
                 "Local Mac only. Never assume a sleeping Mac can wake via these tools. "
                 "Use only for the GUI application needed by an authorized task, and release the lease afterward."
