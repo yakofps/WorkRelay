@@ -9,6 +9,12 @@
 
 Windows önizlemesi oturum sırasında boşta uyumayı önler; kapak davranışını değiştirmez veya uygulamaları duraklatmaz. İmzasız EXE pilde 10 dakika sonra veya şarj %25’e indiğinde uyanık tutmayı bırakır.
 
+## WorkRelay nasıl çalışır?
+
+[▶ Türkçe anlatım](https://github.com/yakofps/WorkRelay/raw/83e07f93b56e1b9baad75d2b8257b29c2d52ae34/WorkRelay-0.9.2-Walkthrough-TR-1080p.mp4) · [İngilizce anlatım](https://github.com/yakofps/WorkRelay/raw/83e07f93b56e1b9baad75d2b8257b29c2d52ae34/WorkRelay-0.9.2-Walkthrough-EN-1080p.mp4)
+
+51 saniyede araç seçimi, oturum başlatma, duraklatma, ajanın uygulama kontrolü ve güncelleme bildirimi. Video, macOS 0.9.2 betasını gösterir.
+
 ## macOS
 
 WorkRelay deneysel bir menü çubuğu uygulaması. Mac uyanıkken seçtiğin yapay zekâ araçları çalışır, duraklatılabilen arka plan uygulamaları bekler. Ajan gerektiğinde duraklatılmış bir uygulamayı geçici olarak sürdürebilir.
