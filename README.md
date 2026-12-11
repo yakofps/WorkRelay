@@ -1,7 +1,5 @@
 # WorkRelay
 
-[Türkçe](README.tr.md)
-
 ## Downloads
 
 - **[macOS 0.9.2 beta · Apple Silicon](https://github.com/yakofps/WorkRelay/raw/5d2c314391e891fd9dce7277cdcb5e050b8c7e28/WorkRelay-0.9.2-macOS-arm64-beta.zip)** · [SHA-256](https://github.com/yakofps/WorkRelay/raw/5d2c314391e891fd9dce7277cdcb5e050b8c7e28/WorkRelay-0.9.2-macOS-arm64-beta.zip.sha256)
@@ -13,10 +11,10 @@ The Windows preview prevents idle sleep during a session; it does not override l
 
 <picture>
   <source type="image/avif" srcset="docs/media/workrelay-walkthrough-en.avif">
-  <img src="docs/media/workrelay-walkthrough-en.webp" alt="WorkRelay MacBook walkthrough, full English version" width="1280" height="720">
+  <img src="docs/media/workrelay-walkthrough-en.webp" alt="WorkRelay MacBook walkthrough, full English version">
 </picture>
 
-Full English walkthrough · 42 seconds. [Türkçe sürüm](README.tr.md).
+Full walkthrough · 42 seconds.
 
 The MacBook walkthrough shows tool selection, focus sessions, pausing and waking apps, and agent app controls in the macOS beta.
 

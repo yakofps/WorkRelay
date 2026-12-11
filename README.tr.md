@@ -1,7 +1,5 @@
 # WorkRelay
 
-[English](README.md)
-
 ## İndir
 
 - **[macOS 0.9.2 beta · Apple Silicon](https://github.com/yakofps/WorkRelay/raw/5d2c314391e891fd9dce7277cdcb5e050b8c7e28/WorkRelay-0.9.2-macOS-arm64-beta.zip)** · [SHA-256](https://github.com/yakofps/WorkRelay/raw/5d2c314391e891fd9dce7277cdcb5e050b8c7e28/WorkRelay-0.9.2-macOS-arm64-beta.zip.sha256)
@@ -13,10 +11,10 @@ Windows önizlemesi oturum sırasında boşta uyumayı önler; kapak davranış�
 
 <picture>
   <source type="image/avif" srcset="docs/media/workrelay-walkthrough-tr.avif">
-  <img src="docs/media/workrelay-walkthrough-tr.webp" alt="WorkRelay MacBook tanıtımı, Türkçe tam anlatım" width="1280" height="720">
+  <img src="docs/media/workrelay-walkthrough-tr.webp" alt="WorkRelay MacBook tanıtımı, Türkçe tam anlatım">
 </picture>
 
-Tam Türkçe anlatım · 42 saniye. [İngilizce sürüm](README.md#workrelay-walkthrough).
+Tam anlatım · 42 saniye.
 
 MacBook anlatımı macOS betasında araç seçimini, odak oturumunu, uygulamaları duraklatıp uyandırmayı ve ajanın uygulama kontrolünü gösterir.
 
