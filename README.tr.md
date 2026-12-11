@@ -1,6 +1,15 @@
-# macOS için WorkRelay
+# WorkRelay
 
 [English](README.md)
+
+## Windows x64 önizlemesi
+
+**[WorkRelay 0.9.3 Windows paketini indir](https://github.com/yakofps/WorkRelay/raw/855043cb48caef64967c5e7864272e8fa1e03f43/WorkRelay-0.9.3-Windows-x64-Preview.zip)** · [Windows kaynak kodu ve notlar](Windows/README.md)
+
+Windows önizlemesi oturum sırasında boşta uyumayı önler. Kapak davranışını değiştirmez veya diğer uygulamaları duraklatmaz. EXE imzasızdır.
+
+## macOS
+
 
 WorkRelay deneysel bir menü çubuğu uygulaması. Mac uyanıkken seçtiğin yapay zekâ araçları çalışır, duraklatılabilen arka plan uygulamaları bekler. Ajan gerektiğinde duraklatılmış bir uygulamayı geçici olarak sürdürebilir.
 

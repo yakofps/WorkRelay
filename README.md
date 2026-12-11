@@ -1,6 +1,15 @@
-# WorkRelay for macOS
+# WorkRelay
 
 [Türkçe](README.tr.md)
+
+## Windows x64 preview
+
+**[Download WorkRelay 0.9.3 for Windows](https://github.com/yakofps/WorkRelay/raw/855043cb48caef64967c5e7864272e8fa1e03f43/WorkRelay-0.9.3-Windows-x64-Preview.zip)** · [Windows source and notes](Windows/README.md)
+
+The Windows preview prevents idle sleep during a session. It does not override lid sleep or pause other apps. The EXE is unsigned.
+
+## macOS
+
 
 WorkRelay is an experimental menu bar app. Keep your selected AI tools active and pause eligible background apps while your Mac is awake. An agent can ask WorkRelay to resume a paused app temporarily.
 
