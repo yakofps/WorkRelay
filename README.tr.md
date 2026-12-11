@@ -11,7 +11,11 @@ Windows önizlemesi oturum sırasında boşta uyumayı önler; kapak davranış�
 
 ## WorkRelay nasıl çalışır?
 
-[▶ Türkçe anlatım](https://github.com/yakofps/WorkRelay/raw/fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-TR-1080p.mp4) · [İngilizce anlatım](https://github.com/yakofps/WorkRelay/raw/fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-EN-1080p.mp4)
+[![MacBook’ta WorkRelay açılış önizlemesi](docs/workrelay-macbook-preview.webp)](https://cdn.jsdelivr.net/gh/yakofps/WorkRelay@fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-TR-1080p.mp4)
+
+**[▶ Türkçe izle](https://cdn.jsdelivr.net/gh/yakofps/WorkRelay@fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-TR-1080p.mp4)** · [▶ İngilizce izle](https://cdn.jsdelivr.net/gh/yakofps/WorkRelay@fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-EN-1080p.mp4)
+
+[MP4 indir: Türkçe](https://github.com/yakofps/WorkRelay/raw/fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-TR-1080p.mp4) · [İngilizce](https://github.com/yakofps/WorkRelay/raw/fa9d10e487900132e7e3e75fa891f445bc87b8d5/WorkRelay-MacBook-Anlatim-EN-1080p.mp4)
 
 MacBook anlatımı macOS betasında araç seçimini, odak oturumunu, uygulamaları duraklatıp uyandırmayı ve ajanın uygulama kontrolünü gösterir.
 
