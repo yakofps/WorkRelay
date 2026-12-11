@@ -8,7 +8,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Win32;
-[assembly: System.Reflection.AssemblyVersion("0.9.3.0")]
+[assembly: System.Reflection.AssemblyVersion("0.9.4.0")]
 
 namespace WorkRelay {
     internal static class Power {
@@ -23,27 +23,47 @@ namespace WorkRelay {
         internal static Status Get() { Status s; return GetSystemPowerStatus(out s) ? s : new Status{AC=255,Flags=255,Percent=255}; }
     }
     internal sealed class RelaySession {
-        readonly Func<double> clock; readonly Func<uint,uint> request;
-        double deadline; int selectedMinutes;
+        internal const int ReservePercent=25, BatterySeconds=600;
+        readonly Func<double> clock;
+        readonly Func<uint,uint> request;
+        double deadline, batteryUsed;
+        double? batterySince;
         internal bool Active { get; private set; }
         internal RelaySession(Func<double> clock,Func<uint,uint> request) { this.clock=clock; this.request=request; }
-        internal static bool Eligible(Power.Status power) { return power.Known && (power.AC==1 || (power.OnBattery && power.Percent>=25)); }
+        internal static bool Eligible(Power.Status power) {
+            return power.Known && (power.AC==1 || (power.OnBattery && power.Percent>ReservePercent));
+        }
         internal bool Start(int minutes, Power.Status power) {
-            if(Active || minutes<0 || minutes>1440 || !Eligible(power)) return false;
-            if(request(Power.Continuous | Power.SystemRequired)==0) return false;
-            selectedMinutes=minutes; deadline=clock()+60*(minutes==0?(power.OnBattery?10:30):minutes);
-            Active=true; return true;
+            if(Active||minutes<0||minutes>1440||!Eligible(power))return false;
+            if(request(Power.Continuous|Power.SystemRequired)==0)return false;
+            double now=clock();
+            deadline=now+60*(minutes==0?(power.OnBattery?10:30):minutes);
+            batteryUsed=0; batterySince=power.OnBattery?(double?)now:null;
+            Active=true;return true;
         }
         internal string Tick(Power.Status power) {
-            if(!Active) return null;
-            if(!Eligible(power)) { End(); return "power"; }
+            if(!Active)return null;
+            if(!Eligible(power)){End();return "power";}
             double now=clock();
-            if(selectedMinutes==0 && power.OnBattery) deadline=Math.Min(deadline,now+600);
-            if(now>=deadline) { End(); return "time"; }
+            if(power.OnBattery){if(!batterySince.HasValue)batterySince=now;}
+            else if(batterySince.HasValue){batteryUsed+=Math.Max(0,now-batterySince.Value);batterySince=null;}
+            if(BatteryLeft(now)<=0){End();return "batteryTime";}
+            if(now>=deadline){End();return "time";}
             return null;
         }
-        internal int Remaining { get { return Active?(int)Math.Ceiling(Math.Max(0,deadline-clock())):0; } }
-        internal void End() { if(!Active)return; request(Power.Continuous); Active=false; }
+        double BatteryLeft(double now) {
+            return BatterySeconds-batteryUsed-(batterySince.HasValue?Math.Max(0,now-batterySince.Value):0);
+        }
+        internal int Remaining {
+            get {
+                if(!Active)return 0;
+                double now=clock();
+                double left=deadline-now;
+                if(batterySince.HasValue)left=Math.Min(left,BatteryLeft(now));
+                return (int)Math.Ceiling(Math.Max(0,left));
+            }
+        }
+        internal void End(){if(Active){request(Power.Continuous);Active=false;}}
     }
     internal sealed class Provider {
         internal readonly string Name; readonly string[] Names;
@@ -346,7 +366,7 @@ namespace WorkRelay {
             var lang=Btn(p,L("Dil: ","Language: ")+(tr?"Türkçe":"English"),190,41,126,delegate{tr=!tr;if(!first)SavePrefs();Build();},false);
             lang.Trailing=RelayGlyph.Chevrons;var notify=Btn(p,(notices?"✓  ":"")+L("Bildirim","Notification"),328,4,119,delegate{notices=!notices;if(!first)SavePrefs();Build();},false);
             notify.Symbol=RelayGlyph.Bell;p.Resize+=delegate{if(first){lang.Left=p.Width-lang.Width;notify.Left=p.Width-notify.Width;}};
-            Put(p,first?L("Windows uyursa ajan durur. Pil %25’in altına düşerse oturum kapanır.","If Windows sleeps, the agent stops. Sessions stop below 25% battery."):L("Otomatik: Adaptörde 30 dk, pilde 10 dk.","Automatic: 30 min on AC, 10 min on battery."),sub,Muted,x,82,465,24);
+            Put(p,first?L("Pilde en fazla 10 dk. %25’e gelince oturum biter.","On battery: up to 10 min. Sessions stop at 25%."):L("Otomatik: Adaptörde 30 dk. Pil sınırı: 10 dk / %25.","Automatic: 30 min on AC. Battery limit: 10 min / 25%."),sub,Muted,x,82,465,24);
         }
         void SettingsPage() {
             var p=CardBox(155);
@@ -377,7 +397,8 @@ namespace WorkRelay {
             switch(lastReason) {
                 case "manual":return L("Oturum bitirildi.","Session ended.");
                 case "sleep":return L("Windows uyudu. Oturum sona erdi.","Windows slept. Session ended.");
-                case "power":return L("Pil veya güç durumu oturumu durdurdu.","Power or battery ended the session.");
+                case "power":return L("Pil %25’e ulaştı veya güç durumu bilinmiyor.","Battery reached 25% or power is unknown.");
+                case "batteryTime":return L("10 dakikalık pil sınırı doldu.","The 10-minute battery limit was reached.");
                 case "time":return L("Oturum süresi doldu.","Session time expired.");
                 case "start":return L("Windows güç isteğini kabul etmedi.","Windows did not accept the power request.");
                 default:return "";
@@ -391,7 +412,7 @@ namespace WorkRelay {
         }
         void UpdateLive(bool refresh) {
             var q=preview?new Power.Status{AC=1,Percent=100}:Power.Get();
-            if(!preview) { string ended=session.Tick(q);if(ended!=null)Ended(ended); }
+            if(!preview) { string ended=session.Tick(q);if(ended!=null)Ended(ended); timer.Interval=session.Active?1000:5000; }
             if(setup||done)return;
             if(powerLine==null||sessionLine==null||lidLine==null)return;
             powerLine.Text=L("Güç: ","Power: ")+(q.AC==1?L("Adaptör","AC power"):(q.OnBattery?L("Pil ","Battery ")+q.Percent+"%":L("Bilinmiyor","Unknown")));
@@ -402,7 +423,7 @@ namespace WorkRelay {
             protectedLine.Text=selected.Length==0?L("Araç seçilmedi","No tools selected"):L("Seçilen araçlar: ","Selected tools: ")+String.Join(" · ",selected);
             action.Text=session.Active?L("Oturumu bitir","End session"):L("Oturumu başlat","Start session");
             action.Enabled=session.Active||RelaySession.Eligible(q);durationPicker.Enabled=!session.Active;((RelayButton)durationPicker).Trailing=RelayGlyph.Chevrons;status.Text=Reason();
-            if(refresh || ++ticks%3==0)DrawRows();
+            if(refresh || (Visible && WindowState!=FormWindowState.Minimized && ++ticks%(session.Active?8:2)==0))DrawRows();
         }
         void DrawRows(){
             rows.SuspendLayout(); while(rows.Controls.Count!=0)rows.Controls[0].Dispose();
@@ -455,18 +476,29 @@ namespace WorkRelay {
     internal static class Program {
         static void Check(bool ok,string why){if(!ok)throw new InvalidOperationException(why);}
         static void Test() {
-            var ac=new Power.Status{AC=1,Flags=128,Percent=255};var battery=new Power.Status{AC=0,Flags=1,Percent=25};
-            var low=new Power.Status{AC=0,Flags=4,Percent=24};var unknown=new Power.Status{AC=255,Flags=255,Percent=255};
+            var ac=new Power.Status{AC=1,Flags=128,Percent=255};
+            var battery=new Power.Status{AC=0,Flags=1,Percent=26};
+            var reserve=new Power.Status{AC=0,Flags=4,Percent=25};
+            var low=new Power.Status{AC=0,Flags=4,Percent=24};
+            var unknown=new Power.Status{AC=255,Flags=255,Percent=255};
             var request=new List<uint>();double now=100;
             var s=new RelaySession(()=>now,f=>{request.Add(f);return Power.Continuous;});
-            Check(RelaySession.Eligible(ac)&&RelaySession.Eligible(battery)&&!RelaySession.Eligible(low)&&!RelaySession.Eligible(unknown),"Power");
-            Check(!s.Start(-1,ac)&&!s.Start(1441,ac)&&!s.Start(10,low),"Validation");
-            Check(s.Start(0,ac)&&s.Remaining==1800&&!s.Start(1,ac),"Start");
-            now+=10;Check(s.Tick(battery)==null&&s.Remaining==600,"Battery transition");
-            now+=600;Check(s.Tick(battery)=="time"&&!s.Active,"Expired");
-            Check(request.SequenceEqual(new[]{Power.Continuous|Power.SystemRequired,Power.Continuous}),"Balanced power calls");
+            Check(RelaySession.Eligible(ac)&&RelaySession.Eligible(battery)&&!RelaySession.Eligible(reserve)&&!RelaySession.Eligible(low)&&!RelaySession.Eligible(unknown),"Minimum charge");
+            Check(!s.Start(-1,ac)&&!s.Start(1441,ac)&&!s.Start(10,reserve),"Validation");
+            Check(s.Start(1440,battery)&&s.Remaining==600&&!s.Start(1,ac),"Manual 24h capped to 10 min on battery");
+            now+=600;Check(s.Tick(battery)=="batteryTime"&&!s.Active,"Battery budget expiry");
+            Check(request.SequenceEqual(new[]{Power.Continuous|Power.SystemRequired,Power.Continuous}),"Balanced OS requests");
             Check(!new RelaySession(()=>now,f=>0).Start(1,ac),"Failed power call");
-            Check(s.Start(1440,ac)&&s.Remaining==86400&&s.Tick(low)=="power","Duration / low battery");
+            Check(s.Start(1440,ac)&&s.Remaining==86400,"AC 24h unchanged");
+            now+=10;Check(s.Tick(battery)==null&&s.Remaining==600,"AC to battery");
+            now+=240;Check(s.Tick(ac)==null,"AC reconnect");
+            now+=300;Check(s.Tick(battery)==null&&s.Remaining==360,"Replug does not reset battery budget");
+            now+=360;Check(s.Tick(battery)=="batteryTime","Cumulative battery time expires");
+            Check(s.Start(5,battery)&&s.Remaining==300,"Shorter selection respected");
+            Check(s.Tick(reserve)=="power"&&!s.Active,"25 percent releases power request");
+            Check(s.Start(5,ac)&&s.Tick(unknown)=="power"&&!s.Active,"Unknown power fails closed");
+            Check(s.Start(0,ac)&&s.Remaining==1800,"Automatic AC");
+            now+=1800;Check(s.Tick(ac)=="time","Automatic AC deadline");
             Check(ProvidersCheck(ac),"Native power API");
         }
         static bool ProvidersCheck(Power.Status ac) {

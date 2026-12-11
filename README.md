@@ -4,9 +4,11 @@
 
 ## Windows x64 preview
 
-**[Download WorkRelay 0.9.3 for Windows](https://github.com/yakofps/WorkRelay/raw/855043cb48caef64967c5e7864272e8fa1e03f43/WorkRelay-0.9.3-Windows-x64-Preview.zip)** · [Windows source and notes](Windows/README.md)
+**[Download WorkRelay 0.9.4 for Windows](https://github.com/yakofps/WorkRelay/raw/f9b95b00fe8c65a997de2a5f27754839a5a104d3/WorkRelay-0.9.4-Windows-x64-Preview.zip)** · [Windows source and notes](Windows/README.md)
 
 The Windows preview prevents idle sleep during a session. It does not override lid sleep or pause other apps. The EXE is unsigned.
+
+On battery, the idle-sleep request ends after 10 minutes or at 25% charge, whichever comes first.
 
 ## macOS
 
