@@ -9,9 +9,7 @@ Windows önizlemesi oturum sırasında boşta uyumayı önler; kapak davranış�
 
 ## WorkRelay nasıl çalışır?
 
-[![Tam anlatımı izle](docs/walkthrough/tr.jpg)](https://yakofps.github.io/WorkRelay/walkthrough/?lang=tr)
-
-**[▶ Tam anlatımı izle](https://yakofps.github.io/WorkRelay/walkthrough/?lang=tr)**
+[![WorkRelay tanıtım videosu](docs/walkthrough/tr.jpg)](https://yakofps.github.io/WorkRelay/walkthrough/?lang=tr)
 
 Tam anlatım · 42 saniye.
 
