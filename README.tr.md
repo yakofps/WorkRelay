@@ -9,10 +9,9 @@ Windows önizlemesi oturum sırasında boşta uyumayı önler; kapak davranış�
 
 ## WorkRelay nasıl çalışır?
 
-<picture>
-  <source type="image/avif" srcset="docs/media/workrelay-walkthrough-tr.avif">
-  <img src="docs/media/workrelay-walkthrough-tr.webp" alt="WorkRelay MacBook tanıtımı, Türkçe tam anlatım">
-</picture>
+[![Tam anlatımı izle](docs/walkthrough/tr.jpg)](https://yakofps.github.io/WorkRelay/walkthrough/?lang=tr)
+
+**[▶ Tam anlatımı izle](https://yakofps.github.io/WorkRelay/walkthrough/?lang=tr)**
 
 Tam anlatım · 42 saniye.
 

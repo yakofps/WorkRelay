@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkRelay walkthrough</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0d0d0f;color:#fafafa}
+body{margin:0}main{max-width:64rem;margin:auto;padding:clamp(16px,5vw,56px)}
+h1{font-size:clamp(1.6rem,6vw,2.7rem);line-height:1.15;margin:1.2rem 0 .45rem}
+p{color:#c3c4c8}a{color:inherit;text-underline-offset:.2em}
+video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#080808;border-radius:12px;margin:1.3rem 0}
+.controls{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}button,input{accent-color:#fafafa}button{background:#242429;color:inherit;border:1px solid #52525b;border-radius:8px;padding:.52rem .7rem;cursor:pointer}input[type=range]{flex:1;min-width:80px}output{font-variant-numeric:tabular-nums}button:focus-visible,input:focus-visible{outline:2px solid #95c7ff;outline-offset:3px}
+</style>
+</head>
+<body><main>
+<a id="back" href="https://github.com/yakofps/WorkRelay">WorkRelay on GitHub</a>
+<h1 id="heading">How WorkRelay works</h1>
+<p id="info">A 42-second walkthrough of the macOS beta.</p>
+<video id="film" aria-labelledby="heading" width="1920" height="1080" playsinline preload="none"></video>
+<div class="controls"><button id="play" type="button">Play</button><input id="seek" type="range" min="0" max="1" step="0.1" value="0" disabled aria-label="Seek"><output id="time">0:00 / 0:42</output></div>
+<p id="error" role="status" hidden></p>
+<noscript><p>JavaScript is required to select the walkthrough language. Dil seçimi için JavaScript gerekir.</p></noscript>
+</main><script>
+const requested=new URLSearchParams(location.search).get("lang");
+const preference=(navigator.languages?.[0]||navigator.language||"en").toLowerCase();
+const tr=requested==="tr"||(requested!=="en"&&preference.split("-")[0]==="tr");
+const lang=tr?"tr":"en";
+document.documentElement.lang=lang;
+if(tr){
+  document.title="WorkRelay nasıl çalışır?";
+  document.getElementById("heading").textContent=document.title;
+  document.getElementById("info").textContent="macOS betasının 42 saniyelik anlatımı.";
+  const back=document.getElementById("back");
+  back.textContent="GitHub’da WorkRelay";
+  back.href="https://github.com/yakofps/WorkRelay/blob/main/README.tr.md";
+}
+const film=document.getElementById("film");
+film.poster=lang+".jpg";
+film.src=lang+".mp4";
+const play=document.getElementById("play"),seek=document.getElementById("seek"),time=document.getElementById("time"),error=document.getElementById("error");
+const startText=tr?"Oynat":"Play", pauseText=tr?"Duraklat":"Pause";
+play.textContent=startText;
+seek.setAttribute("aria-label",tr?"Videoda ilerle":"Seek");
+const fmt=n=>Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
+const failed=()=>{error.textContent=tr?"Video açılamadı. Bir daha dene.":"Could not play the video. Try again.";error.hidden=false;};
+const update=()=>{
+  play.textContent=film.paused?startText:pauseText;
+  if(Number.isFinite(film.duration)){
+    seek.disabled=false;seek.max=film.duration;seek.value=film.currentTime;
+    time.textContent=fmt(film.currentTime)+" / "+fmt(film.duration);
+  }
+};
+play.addEventListener("click",()=>{
+  error.hidden=true;
+  if(film.paused){if(film.error)film.load();film.play().catch(failed);}
+  else film.pause();
+});
+seek.addEventListener("input",()=>{film.currentTime=Number(seek.value);update();});
+for(const event of ["play","pause","ended","loadedmetadata","timeupdate"]) film.addEventListener(event,update);
+film.addEventListener("error",failed);
+</script></body></html>
