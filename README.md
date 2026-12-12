@@ -9,10 +9,9 @@ The Windows preview prevents idle sleep during a session; it does not override l
 
 ## WorkRelay walkthrough
 
-<picture>
-  <source type="image/avif" srcset="docs/media/workrelay-walkthrough-en.avif">
-  <img src="docs/media/workrelay-walkthrough-en.webp" alt="WorkRelay MacBook walkthrough, full English version">
-</picture>
+[![Watch the full walkthrough](docs/walkthrough/en.jpg)](https://yakofps.github.io/WorkRelay/walkthrough/?lang=en)
+
+**[▶ Watch the full walkthrough](https://yakofps.github.io/WorkRelay/walkthrough/?lang=en)**
 
 Full walkthrough · 42 seconds.
 
