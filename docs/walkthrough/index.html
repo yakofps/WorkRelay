@@ -17,8 +17,8 @@ video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#080808;
 <a id="back" href="https://github.com/yakofps/WorkRelay">WorkRelay on GitHub</a>
 <h1 id="heading">How WorkRelay works</h1>
 <p id="info">A 42-second walkthrough of the macOS beta.</p>
-<video id="film" aria-labelledby="heading" width="1920" height="1080" playsinline preload="none"></video>
-<div class="controls"><button id="play" type="button">Play</button><input id="seek" type="range" min="0" max="1" step="0.1" value="0" disabled aria-label="Seek"><output id="time">0:00 / 0:42</output></div>
+<video id="film" aria-labelledby="heading" width="1920" height="1080" autoplay muted playsinline preload="auto"></video>
+<div class="controls"><button id="play" type="button" aria-label="Play">▶</button><input id="seek" type="range" min="0" max="1" step="0.1" value="0" disabled aria-label="Seek"><output id="time">0:00 / 0:42</output></div>
 <p id="error" role="status" hidden></p>
 <noscript><p>JavaScript is required to select the walkthrough language. Dil seçimi için JavaScript gerekir.</p></noscript>
 </main><script>
@@ -37,15 +37,17 @@ if(tr){
 }
 const film=document.getElementById("film");
 film.poster=lang+".jpg";
-film.src=lang+".mp4";
+film.defaultMuted=true;
+film.muted=true;
 const play=document.getElementById("play"),seek=document.getElementById("seek"),time=document.getElementById("time"),error=document.getElementById("error");
 const startText=tr?"Oynat":"Play", pauseText=tr?"Duraklat":"Pause";
-play.textContent=startText;
+play.setAttribute("aria-label",startText);
 seek.setAttribute("aria-label",tr?"Videoda ilerle":"Seek");
 const fmt=n=>Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
 const failed=()=>{error.textContent=tr?"Video açılamadı. Bir daha dene.":"Could not play the video. Try again.";error.hidden=false;};
 const update=()=>{
-  play.textContent=film.paused?startText:pauseText;
+  play.textContent=film.paused?"▶":"❚❚";
+  play.setAttribute("aria-label",film.paused?startText:pauseText);
   if(Number.isFinite(film.duration)){
     seek.disabled=false;seek.max=film.duration;seek.value=film.currentTime;
     time.textContent=fmt(film.currentTime)+" / "+fmt(film.duration);
@@ -59,4 +61,5 @@ play.addEventListener("click",()=>{
 seek.addEventListener("input",()=>{film.currentTime=Number(seek.value);update();});
 for(const event of ["play","pause","ended","loadedmetadata","timeupdate"]) film.addEventListener(event,update);
 film.addEventListener("error",failed);
+film.src=lang+".mp4";
 </script></body></html>
