@@ -1,5 +1,7 @@
 # WorkRelay
 
+[🇹🇷 Türkçe kullanım kılavuzu](README.tr.md)
+
 ## Downloads
 
 - **[macOS 0.9.2 beta · Apple Silicon](https://github.com/yakofps/WorkRelay/raw/5d2c314391e891fd9dce7277cdcb5e050b8c7e28/WorkRelay-0.9.2-macOS-arm64-beta.zip)** · [SHA-256](https://github.com/yakofps/WorkRelay/raw/5d2c314391e891fd9dce7277cdcb5e050b8c7e28/WorkRelay-0.9.2-macOS-arm64-beta.zip.sha256)
